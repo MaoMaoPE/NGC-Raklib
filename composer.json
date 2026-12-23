@@ -15,6 +15,13 @@
         }
     ],
     "require": {
-        "php": "^8.0"
-    }
+        "php": "^8.0",
+        "maomaope/ngc-spl": "0.1"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/MaoMaoPE/NGC-SPL"
+        }
+    ]
 }
