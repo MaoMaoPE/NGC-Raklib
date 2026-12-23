@@ -28,11 +28,9 @@ class RakLibServer extends \Thread{
 	protected $interface;
 	/** @var \ThreadedLogger */
 	protected $logger;
-	protected $loader;
+	protected string $loader;
 
-	public $loadPaths;
-
-	protected $shutdown;
+	protected $shutdown = false;
 
 	/** @var \Threaded */
 	protected $externalQueue;
@@ -46,14 +44,14 @@ class RakLibServer extends \Thread{
 
 	/**
 	 * @param \ThreadedLogger $logger
-	 * @param \ClassLoader    $loader
+	 * @param string		  $autoLoaderPath
 	 * @param int             $port
 	 * @param string          $interface
 	 * @param bool            $autoStart
 	 *
 	 * @throws \Exception
 	 */
-	public function __construct(\ThreadedLogger $logger, \ClassLoader $loader, $port, $interface = "0.0.0.0", bool $autoStart = true){
+	public function __construct(\ThreadedLogger $logger, string $autoLoaderPath, $port, $interface = "0.0.0.0", bool $autoStart = true){
 		$this->port = (int) $port;
 		if($port < 1 or $port > 65536){
 			throw new \Exception("Invalid port range");
@@ -64,12 +62,7 @@ class RakLibServer extends \Thread{
 		$this->serverId = mt_rand(0, PHP_INT_MAX);
 
 		$this->logger = $logger;
-		$this->loader = $loader;
-		$loadPaths = [];
-		$this->addDependency($loadPaths, new \ReflectionClass($logger));
-		$this->addDependency($loadPaths, new \ReflectionClass($loader));
-		$this->loadPaths = array_reverse($loadPaths);
-		$this->shutdown = false;
+		$this->loader = $autoLoaderPath;
 
 		$this->externalQueue = new \Threaded;
 		$this->internalQueue = new \Threaded;
@@ -238,13 +231,7 @@ class RakLibServer extends \Thread{
 
 	public function run(){
 		try{
-			//Load removed dependencies, can't use require_once()
-			foreach($this->loadPaths as $name => $path){
-				if(!class_exists($name, false) and !interface_exists($name, false)){
-					require($path);
-				}
-			}
-			$this->loader->register(true);
+			require $this->loader;
 
 			gc_enable();
 			error_reporting(-1);

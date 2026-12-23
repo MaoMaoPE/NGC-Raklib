@@ -4,9 +4,7 @@
     "type": "library",
     "license": "LGPL-3.0",
     "autoload": {
-        "psr-4": {
-            "raklib\\": "src/raklib/"
-        }
+        "classmap": ["./src"]
     },
     "authors": [
         {
